@@ -29,7 +29,7 @@ Midgard is **embodied law** — `Norse.Infrastructure`: the concrete implementat
 
 - `dotnet build Midgard.slnx` — warnings are errors; a single warning fails.
 - `dotnet test Midgard.slnx` — xUnit v3 + Shouldly on Microsoft.Testing.Platform. **VSTest `--filter` does NOT work** — use `dotnet test tests/<Project> -- --filter-class "*.<ClassName>"`. Four standing skips without Docker (SQL Server Testcontainers in `Infrastructure.Persistence.EntityFramework.Tests`).
-- SDK pinned by `global.json`: `11.0.100-` prerelease.
+- SDK pinned by `global.json`: `11.0.100`.
 - **ReSharper cleanup guards live in two layers** — `.editorconfig` *and* `Midgard.sln.DotSettings` must agree (the named-argument and `PartialTypeWithSinglePart` settings exist in both because cleanup honored only the DotSettings layer). VS holds the team-shared DotSettings layer in memory: reload the solution before editing that file externally, or VS will clobber the edit on its next save. R# cleanup has severed source-generated `partial` halves before (`KeysJsonContext`, `WellContext`) — the suppression is the guard; don't remove it.
 
 ## Architecture Facts (decided — do not re-litigate)
