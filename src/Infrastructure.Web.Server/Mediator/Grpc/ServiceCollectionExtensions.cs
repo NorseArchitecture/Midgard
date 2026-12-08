@@ -16,7 +16,7 @@ public static class ServiceCollectionExtensions
 		///     OutcomeServerInterceptor innermost (the DU's idiom translator — Failed → throw + ErrorInfo).
 		///     Also registers the standard <c>grpc.health.v1.Health</c> service against the host's health
 		///     rail: this project brings the gRPC transport, so it owns gRPC health. A host that does not
-		///     reference this project — Stories.Server — cannot acquire it, which is the point.
+		///     reference this project — Hosting.Stories — cannot acquire it, which is the point.
 		/// </summary>
 		public IServiceCollection AddNorseCodeFirstGrpc()
 		{
