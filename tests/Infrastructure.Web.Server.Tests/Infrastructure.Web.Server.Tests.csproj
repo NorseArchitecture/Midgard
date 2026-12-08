@@ -8,7 +8,7 @@
 	</PropertyGroup>
 	<ItemGroup>
 		<PackageReference Include="Grpc.Core.Testing" Version="*" />
-		<PackageReference Include="Microsoft.AspNetCore.TestHost" Version="11.*-*" />
+		<PackageReference Include="Microsoft.AspNetCore.TestHost" Version="11.*" />
 		<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="*" PrivateAssets="all" />
 		<PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="*" />
 		<!-- The policy registration generator, referenced as a plain library: GeneratedPolicyLaneTests drives it

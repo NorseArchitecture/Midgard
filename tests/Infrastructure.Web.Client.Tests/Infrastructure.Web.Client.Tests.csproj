@@ -3,7 +3,7 @@
 		<NorseRef Include="Abstractions.Contracts">
 			<Repo>Asgard</Repo>
 		</NorseRef>
-		<PackageReference Include="Microsoft.AspNetCore.TestHost" Version="11.*-*" />
+		<PackageReference Include="Microsoft.AspNetCore.TestHost" Version="11.*" />
 		<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="*" PrivateAssets="all" />
 		<!-- The policy registration generator, referenced as a plain library: GeneratedPolicyLaneTests drives it
 		     in memory and evaluates the AddNorsePolicies() it emits. -->
