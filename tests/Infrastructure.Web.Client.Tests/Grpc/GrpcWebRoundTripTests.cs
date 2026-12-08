@@ -1,6 +1,8 @@
 using System.Runtime.Serialization;
 using Grpc.Core;
 using Grpc.Core.Interceptors;
+using Grpc.Net.Client;
+using Grpc.Net.Client.Web;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Logging;
@@ -21,7 +23,7 @@ namespace Norse.Infrastructure.Web.Client.Tests.Grpc;
 ///     The wire shapes every other test in this folder hand-assembles, produced by the real
 ///     <c>Grpc.AspNetCore.Server</c> + <c>Grpc.AspNetCore.Web</c> stack instead. That gap is what let a
 ///     <c>Failed(Problem)</c> decode as <see cref="ErrorCategory.Fault" /> on a live browser while every
-///     hand-assembled unit test stayed green: the invoker's trailers-only branch was exercised only
+///     hand-assembled unit test stayed green: the client's trailers-only branch was exercised only
 ///     against a response nobody had checked against a real server's bytes.
 /// </summary>
 [Collection(nameof(GrpcWebRoundTripTests))]
@@ -55,19 +57,27 @@ public sealed class GrpcWebRoundTripTests
 	}
 
 	// The client half of the production chain: Yggdrasil's WASM host builds exactly this — a
-	// GrpcWebCallInvoker over an HttpClient, wrapped by OutcomeClientInterceptor, handed to
+	// GrpcChannel over GrpcWebHandler, wrapped by OutcomeClientInterceptor, handed to
 	// protobuf-net.Grpc's proxy factory (see the generated AddNorseGrpcClients).
-	static IProbeService CreateClient(HttpClient httpClient) =>
-		new GrpcWebCallInvoker(httpClient).Intercept(new OutcomeClientInterceptor()).CreateGrpcService<IProbeService>();
+	static GrpcChannel CreateChannel(WebApplication app) =>
+		GrpcChannel.ForAddress(
+			"http://localhost",
+			new GrpcChannelOptions
+			{
+				HttpHandler = new GrpcWebHandler(GrpcWebMode.GrpcWeb, app.GetTestServer().CreateHandler())
+			});
+
+	static IProbeService CreateClient(GrpcChannel channel) =>
+		channel.CreateCallInvoker().Intercept(new OutcomeClientInterceptor()).CreateGrpcService<IProbeService>();
 
 	[Fact]
 	async Task A_successful_outcome_decodes_over_the_real_grpc_web_stack()
 	{
 		await using var app = BuildHost();
 		await app.StartAsync(TestContext.Current.CancellationToken);
-		using var httpClient = app.GetTestClient();
+		using var channel = CreateChannel(app);
 
-		var outcome = await CreateClient(httpClient).SucceedAsync(
+		var outcome = await CreateClient(channel).SucceedAsync(
 			new ProbeRequest(),
 			new CallContext(new CallOptions(cancellationToken: TestContext.Current.CancellationToken)));
 
@@ -80,9 +90,9 @@ public sealed class GrpcWebRoundTripTests
 	{
 		await using var app = BuildHost();
 		await app.StartAsync(TestContext.Current.CancellationToken);
-		using var httpClient = app.GetTestClient();
+		using var channel = CreateChannel(app);
 
-		var outcome = await CreateClient(httpClient).FailAsync(
+		var outcome = await CreateClient(channel).FailAsync(
 			new ProbeRequest(),
 			new CallContext(new CallOptions(cancellationToken: TestContext.Current.CancellationToken)));
 
